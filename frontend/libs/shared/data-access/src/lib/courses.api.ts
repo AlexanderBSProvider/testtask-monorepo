@@ -36,3 +36,7 @@ export function updateCourse(id: number, payload: Partial<CourseDto>) {
     body: JSON.stringify(payload),
   }) as Promise<CourseDto>;
 }
+
+export function getCourse(id: number) {
+  return request(`/api/courses/${id}`) as Promise<CourseDto>;
+}

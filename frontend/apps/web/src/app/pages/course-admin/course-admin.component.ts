@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { createCourse, updateCourse, CourseDto } from '@testtask/shared/data-access';
+import { createCourse, updateCourse, getCourse, CourseDto } from '@testtask/shared/data-access';
 
 @Component({
   selector: 'app-course-admin',
@@ -29,7 +29,7 @@ import { createCourse, updateCourse, CourseDto } from '@testtask/shared/data-acc
       </div>
       <div style="margin-bottom:8px;">
         <label>Category ID</label><br/>
-        <input type="number" name="category_id" (input)="onChange('category_id', +$any($event.target).value)" />
+        <input type="number" name="category_id" [value]="form().category_id" (input)="onChange('category_id', +$any($event.target).value)" />
       </div>
       <button type="submit">Create</button>
     </form>
@@ -38,9 +38,10 @@ import { createCourse, updateCourse, CourseDto } from '@testtask/shared/data-acc
     <div *ngIf="error()" style="color:red; margin-top:10px">Error: {{ error() }}</div>
 
     <hr />
-    <h2>Edit (PATCH)</h2>
+    <h2>Edit (load by ID → edit → save)</h2>
     <input placeholder="Course ID" #idInput />
-    <button (click)="patchTitle(idInput.value)">Patch title</button>
+    <button (click)="loadForEdit(idInput.value)">Load</button>
+    <button (click)="saveEdit()">Save Edited</button>
   </div>
   `
 })
@@ -52,6 +53,7 @@ export class CourseAdminComponent {
     status: 'draft',
     category_id: 1,
   });
+  editingId = signal<number | null>(null);
   success = signal<any>(null);
   error = signal<string | null>(null);
 
@@ -72,14 +74,35 @@ export class CourseAdminComponent {
     }
   }
 
-  async patchTitle(id: string) {
+  async loadForEdit(id: string) {
     const n = Number(id);
     if (!n) { this.error.set('Invalid id'); return; }
+    this.error.set(null);
+    this.success.set(null);
     try {
-      const updated = await updateCourse(n, { title: 'Patched from UI ' + Date.now() });
+      const course = await getCourse(n);
+      this.form.set({
+        title: course.title,
+        description: course.description || '',
+        price: course.price || 0,
+        status: course.status,
+        category_id: course.category_id,
+      });
+      this.editingId.set(n);
+    } catch (err: any) {
+      this.error.set(err.message || 'Failed to load');
+    }
+  }
+
+  async saveEdit() {
+    const id = this.editingId();
+    if (!id) { this.error.set('No course loaded for editing'); return; }
+    try {
+      const payload = this.form() as Partial<CourseDto>;
+      const updated = await updateCourse(id, payload);
       this.success.set(updated);
     } catch (err: any) {
-      this.error.set(err.message);
+      this.error.set(err.message || 'Update failed');
     }
   }
 }

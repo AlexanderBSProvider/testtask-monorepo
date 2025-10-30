@@ -23,6 +23,12 @@ class CourseController extends Controller
         return response()->json($course, 201);
     }
 
+    public function show($id): JsonResponse
+    {
+        $course = $this->service->getById($id);
+        return response()->json($course);
+    }
+
     public function update(UpdateCourseRequest $request, $id): JsonResponse
     {
         $course = $this->service->update($id, $request->validated());

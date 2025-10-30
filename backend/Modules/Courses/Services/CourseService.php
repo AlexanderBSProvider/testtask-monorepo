@@ -19,6 +19,11 @@ class CourseService
         return $this->repo->create($data);
     }
 
+    public function getById($id): Course
+    {
+        return $this->repo->find($id);
+    }
+
     public function update($id, array $data): Course
     {
         return $this->repo->update($id, $data);
