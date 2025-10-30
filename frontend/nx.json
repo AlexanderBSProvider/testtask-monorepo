@@ -1,0 +1,11 @@
+{
+  "npmScope": "testtask",
+  "projects": {
+    "web": {
+      "tags": []
+    },
+    "shared-data-access": {
+      "tags": []
+    }
+  }
+}

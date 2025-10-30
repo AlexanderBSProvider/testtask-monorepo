@@ -1,0 +1,22 @@
+{
+  "name": "testtask-frontend",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "start": "nx serve web",
+    "build": "nx build web"
+  },
+  "devDependencies": {
+    "nx": "17.0.0",
+    "@nrwl/angular": "17.0.0",
+    "typescript": "^5.2.0"
+  },
+  "dependencies": {
+    "@angular/core": "^17.0.0",
+    "@angular/common": "^17.0.0",
+    "@angular/platform-browser": "^17.0.0",
+    "@angular/platform-browser-dynamic": "^17.0.0",
+    "rxjs": "^7.8.0",
+    "zone.js": "^0.13.0"
+  }
+}

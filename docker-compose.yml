@@ -1,0 +1,55 @@
+version: "3.8"
+services:
+  db:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: homestead
+      POSTGRES_USER: homestead
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: testtask_api
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: homestead
+      DB_USERNAME: homestead
+      DB_PASSWORD: secret
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/var/www/html:cached
+      - ./backend/vendor:/var/www/html/vendor
+    entrypoint: ["/var/www/html/docker/entrypoint.sh"]
+    tty: true
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: testtask_web
+    environment:
+      - API_BASE_URL=http://host.docker.internal:8000
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./frontend:/workspace:cached
+      - /workspace/node_modules
+    command: ["sh", "-c", "npx nx serve web --host 0.0.0.0 --port 8080"]
+    stdin_open: true
+
+volumes:
+  db_data:
